@@ -3,6 +3,7 @@ import ansys.dpf.core as dpf
 from enum import Enum
 import numpy as np
 
+
 def get_mesh_from_scoping(
     scoping,
     meshed_region,
@@ -24,6 +25,7 @@ def get_mesh_from_scoping(
     ).outputs.mesh()
 
     return scoping_mesh
+
 
 def get_CS_field(cs_id: int, sc: dpf.StreamsContainer) -> dpf.Field:
     """Get coordinate system field from a DPF coordinate system ID."""
@@ -87,6 +89,7 @@ def rescope_field(field, scoping, filler=None):
         default_value=filler,
     ).outputs.fields_as_field()
 
+
 def get_temperature(mesh_scoping, time_scoping, streams_container, mesh=None):
     """Simple temperature extraction dpf wrapper"""
     forces_op = dpf.operators.result.temperature(
@@ -95,8 +98,9 @@ def get_temperature(mesh_scoping, time_scoping, streams_container, mesh=None):
         streams_container=streams_container,
         mesh=mesh,
     )
-    
+
     return forces_op.outputs.fields_container()
+
 
 class MappingMethods(str, Enum):
     """Enum of mapping methods used in map_data() function"""
@@ -108,10 +112,15 @@ class MappingMethods(str, Enum):
 
 
 def map_data(
-    source_mesh, target_coorindates_field, source_data: dpf.FieldsContainer, method: MappingMethods
+    source_mesh,
+    target_coorindates_field: dpf.Field,
+    source_data: dpf.FieldsContainer,
+    method: MappingMethods,
 ):
     """
-
+    Mapping source_data from source_mesh on target_coordinates_field using chosen method.
+    It ignores the outside nodes (unreliable mapping possible)
+    and returns np.nan for points that mapping didn't succeed
     """
 
     map_op = dpf.Operator("mechanical_native_mapping::prepare::" + method)
