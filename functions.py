@@ -136,7 +136,11 @@ def map_data(
     # source_data dimensionality
     map_op.connect(6, source_data[0].dimensionality.dim[0])
 
-    if method is not MappingMethods.point_cloud:
+    if method is MappingMethods.point_cloud:
+        # Default is 'weighted_average'. 
+        # Can also be 'ignore', 'projection', 'nearest_node'.
+        map_op.connect(11, 'ignore')
+    else:
         # ignore_outside_nodes
         map_op.connect(13, True)
 
